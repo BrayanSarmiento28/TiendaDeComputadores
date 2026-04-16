@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Menú Principal</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f6f9;
+}
+
+.navbar {
+    background: #3b6cb7;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.card {
+    background: white;
+    width: 200px;
+    margin: 20px;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    background: #e8f0ff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+     Sistema Tienda de Computadores
+</div>
+
+<div class="container">
+
+    <div class="card" onclick="window.location.href='productos.html'">
+    <h3> Productos</h3>
+    <p>Ver y gestionar productos</p>
+</div>
+
+    <div class="card" onclick="window.location.href='usuarios.html'">
+        <h3> Usuarios</h3>
+        <p>Administrar usuarios</p>
+    </div>
+
+    <div class="card" onclick="window.location.href='proveedores.html'">
+        <h3> Proveedores</h3>
+        <p>Gestionar proveedores</p>
+    </div>
+
+</div>
+
+</body>
+</html>

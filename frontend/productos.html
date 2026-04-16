@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tienda de Computadores</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f4f6f9;
+    text-align:center;
+}
+
+h1{
+    margin-top:40px;
+    color:#2e6cc5;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    padding:10px;
+    border:none;
+    cursor:pointer;
+}
+
+.agregar{ background:#2e6cc5; color:white; }
+.editar{ background:#3498db; color:white; }
+.eliminar{ background:#e74c3c; color:white; }
+
+.logout{
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:red;
+    color:white;
+}
+
+.volver{
+    position:absolute;
+    top:20px;
+    left:20px;
+    background:#555;
+    color:white;
+    padding:6px 12px;
+    font-size:12px;
+    border-radius:5px;
+}
+
+.volver:hover{
+    background:#333;
+}
+
+table{
+    margin:auto;
+    margin-top:30px;
+    border-collapse:collapse;
+    width:70%;
+    background:white;
+}
+
+th{
+    background:#2e6cc5;
+    color:white;
+    padding:10px;
+}
+
+td{
+    padding:10px;
+    border:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+if(localStorage.getItem("auth") !== "true"){
+    window.location.href = "index.html";
+}
+</script>
+
+<button class="volver" onclick="volver()">⬅ Volver</button>
+
+<button class="logout" onclick="logout()">Cerrar sesión</button>
+
+<h1>Productos de Computadores</h1>
+
+<input id="nombre" placeholder="Nombre producto">
+<input id="precio" type="number" placeholder="Precio">
+<input id="stock" type="number" placeholder="Stock">
+
+<button class="agregar" onclick="agregarProducto()">Agregar</button>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Producto</th>
+<th>Precio</th>
+<th>Stock</th>
+<th>Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaProductos"></tbody>
+</table>
+
+<script>
+
+const API = "http://127.0.0.1:3000/productos";
+
+function volver(){
+    window.location.href = "menu.html";
+}
+
+async function mostrarProductos(){
+    try {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        let tabla = document.getElementById("tablaProductos");
+        tabla.innerHTML = "";
+
+        data.forEach(p => {
+            tabla.innerHTML += `
+            <tr>
+                <td>${p.id_producto}</td>
+                <td>${p.nombre_producto}</td>
+                <td>$${p.precio}</td>
+                <td>${p.stock}</td>
+                <td>
+                    <button class="editar" onclick="editar(${p.id_producto})">Editar</button>
+                    <button class="eliminar" onclick="eliminar(${p.id_producto})">Eliminar</button>
+                </td>
+            </tr>
+            `;
+        });
+
+    } catch(error){
+        console.error("Error cargando productos:", error);
+    }
+}
+async function agregarProducto(){
+    const nombre = document.getElementById("nombre").value;
+    const precio = document.getElementById("precio").value;
+    const stock = document.getElementById("stock").value;
+
+    if(!nombre || !precio || !stock){
+        alert("Completa todos los campos");
+        return;
+    }
+
+    await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nombre_producto: nombre,
+            precio: precio,
+            stock: stock
+        })
+    });
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("precio").value = "";
+    document.getElementById("stock").value = "";
+
+    mostrarProductos();
+}
+
+async function eliminar(id){
+    if(!confirm("¿Eliminar producto?")) return;
+
+    await fetch(API + "/" + id, { method: "DELETE" });
+    mostrarProductos();
+}
+
+async function editar(id){
+    const nombre = prompt("Nuevo nombre");
+    const precio = prompt("Nuevo precio");
+    const stock = prompt("Nuevo stock");
+
+    if(!nombre || !precio || !stock){
+        alert("Datos inválidos");
+        return;
+    }
+
+    await fetch(API + "/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nombre_producto: nombre,
+            precio: precio,
+            stock: stock
+        })
+    });
+
+    mostrarProductos();
+}
+
+function logout(){
+    localStorage.removeItem("auth");
+    window.location.href = "index.html";
+}
+
+mostrarProductos();
+
+</script>
+
+</body>
+</html>
